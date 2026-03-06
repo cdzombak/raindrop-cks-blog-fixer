@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh repo:*)",
+      "Bash(gh api:*)",
+      "mcp__github__get_file_contents",
+      "Bash(go mod:*)",
+      "Bash(go test:*)",
+      "Bash(go get:*)",
+      "Bash(go vet:*)",
+      "Bash(go run:*)"
+    ]
+  }
+}

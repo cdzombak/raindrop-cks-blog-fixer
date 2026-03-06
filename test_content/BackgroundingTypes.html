@@ -1,0 +1,113 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+   "http://www.w3.org/TR/html4/loose.dtd">
+<html> <head>
+	<title> Chris&#39;s Wiki :: blog/unix/BackgroundingTypes </title>
+	<link href="/~cks/dwiki/dwiki.css" rel="stylesheet" type="text/css"> 
+	<meta name="viewport" content="width=device-width">
+	<link rel="alternate" type="application/atom+xml" href="/~cks/space/blog/?atom">
+	
+</head>
+<body>
+<div id="header">
+	<div class="left"><a href="/~cks/">Chris Siebenmann</a> ::
+<span class="breadcrumbs"><a href="/~cks/space/">CSpace</a> &raquo;
+       <a href="/~cks/space/blog/">blog</a> &raquo;
+       <a href="/~cks/space/blog/unix/">unix</a> &raquo;
+       BackgroundingTypes</span></div>
+	<div class="right">Welcome, guest.</div>
+</div>
+
+<div id="documentbody">
+<div class="wtblog">
+<div class="maintext"> 
+	   <div class="wikitext titlehack"><h2>The various sorts of backgrounding in Unix</h2>
+
+	<div class="posttitle" style="opacity: 0.6;"><small>January  2, 2008</small></div>
+</div>
+<div class="wikitext"><p>In Unix, there's several ways to put processes into the background,
+each with its own different set of effects, because Unix processes have
+various sorts of connections to your foreground shell session: their
+<a href="/~cks/space/blog/unix/JobControlShellDifference">process group</a>, whether or not they are
+ignoring <code>SIGHUP</code> signals, open file descriptors to your tty, and even
+whether or not the process has a controlling tty.</p>
+
+<p>So, in order of increasing isolation, Unix has:</p>
+
+<ul><li>simple backgrounding, where you start the program with <code>&amp;</code> and the
+shell doesn't wait for it to finish. With a <a href="/~cks/space/blog/unix/JobControlShellDifference">job control shell</a> it also means that the process won't
+get a <code>SIGHUP</code> when you exit the session.<p>
+</li>
+<li>insulating the process from your session exiting. People using
+job control shells just redirect standard input, standard output,
+and standard error away from the tty, because their background
+processes are already insulated from the end of session <code>SIGHUP</code>.
+People not using job control shells use <code>nohup</code> to start the
+program with <code>SIGHUP</code> ignored.<p>
+(<code>nohup</code> also does the redirection for you, if you let it.)<p>
+</li>
+<li>'daemonizing' the program, totally detaching it from your terminal.
+On modern versions of Unix this just requires calling the <code>setsid()</code>
+system call (as well as redirecting the standard file descriptors
+and so on); unfortunately this is generally not available in a
+convenient program for shell scripting.<p>
+(If you are being really thorough you also want to change the
+current directory to some known good location like <code>/</code>, just so
+that the daemon doesn't wind up forcing some undesired filesystem
+to stay mounted.)</li>
+</ul>
+
+<p>For a true daemon program, there are various moderately undesirable
+effects of still having a controlling terminal (and besides, you can
+be keeping a pseudo tty busy, preventing it from being reused). Most
+everything else doesn't care, so most people don't need to worry about
+achieving full daemonization.</p>
+</div>
+<div class="commenttools">(<a href="/~cks/space/blog/unix/BackgroundingTypes?showcomments#comments">3 comments</a>.)</div>
+	<small>Written on <a href="/~cks/space/blog/2008/01/02/">02</a> <a href="/~cks/space/blog/2008/01/">January</a> <a href="/~cks/space/blog/2008/">2008</a>.</small> <br>
+<table border=0 width="100%"> 
+<tr> <td width="50%" style="padding-right: 0.5em"> <table> <tr> <td> &laquo; </td> <td> <a href="/~cks/space/blog/sysadmin/UnpleasantSysadminThing">An unpleasant thing about system administration</a> </td> </tr> </table> </td>
+     <td width="50%" style="padding-left: 0.5em; border-left: 1px dotted;"> <table> <tr> <td> <a href="/~cks/space/blog/programming/ScrollingVsPanning">Scrolling versus panning</a> </td> <td> &raquo; </td> </tr> </table> </td> </tr>
+</table>
+</div>
+<div class="sidebar">
+	<div class="readme"> <div class="wikitext"><p>These are my <a href="/~cks/space/blog/">WanderingThoughts</a> <br>
+(<a href="/~cks/space/AboutBlog">About the blog</a>)</p>
+
+<p><a href="/~cks/space/blog/__Index">Full index of entries</a> <br>
+<a href="/~cks/space/blog/__RecentComments">Recent comments</a></p>
+
+<p>This is part of <a href="/~cks/space/FrontPage">CSpace</a>, and is written by <a href="/~cks/space/People/ChrisSiebenmann">ChrisSiebenmann</a>. <br>
+Mastodon: <a href="https://mastodon.social/@cks">@cks</a> <br>
+<strike>Twitter</strike> @thatcks</p>
+
+<p align="center">* * *</p>
+
+<p>Categories: <a href="/~cks/space/blog/links/">links</a>, <a href="/~cks/space/blog/linux/">linux</a>, <a href="/~cks/space/blog/programming/">programming</a>, <a href="/~cks/space/blog/python/">python</a>, <a href="/~cks/space/blog/snark/">snark</a>, <a href="/~cks/space/blog/solaris/">solaris</a>, <a href="/~cks/space/blog/spam/">spam</a>, <a href="/~cks/space/blog/sysadmin/">sysadmin</a>, <a href="/~cks/space/blog/tech/">tech</a>, <a href="/~cks/space/blog/unix/">unix</a>, <a href="/~cks/space/blog/web/">web</a> <br>
+Also: <a href="/~cks/space/blog/__Topics">(Sub)topics</a></p>
+
+<p>This is a <a href="/~cks/space/dwiki/DWiki">DWiki</a>. <br>
+<a href="/~cks/space/help/GettingAround">GettingAround</a> <br>
+(<a href="/~cks/space/help/Help">Help</a>)</p>
+</div> </div>
+<div class="sidesearch" style="font-size: small"> <form method=get action="/~cks/space/">Search: <input name=search size=15></form> </div>
+</div>
+</div>
+ 
+</div>
+
+<hr> Page tools: <a href="/~cks/space/blog/unix/BackgroundingTypes?source" rel="nofollow">View Source</a>, <a href="/~cks/space/blog/unix/BackgroundingTypes?writecomment" rel="nofollow">Add Comment</a>. 
+<div class="bottombar">
+	<div class="left"><form method=get action="/~cks/space/">Search: <input name=search size=15></form></div>
+	<div class="right"><form method=post action="/~cks/space/.login">
+Login: <input name=login size=10>
+Password: <input type=password name=password size=10>
+<input type=hidden name=view value=login>
+<input type=hidden name=page value="blog/unix/BackgroundingTypes">
+<input type=submit value="Login"></form></div> <div class="clear"></div>
+</div>
+
+<hr> Last modified: Wed Jan  2 23:49:41 2008 <br>
+<address>This dinky wiki is brought to you by the Insane Hackers
+Guild, Python sub-branch.</address>
+</body>
+</html>
