@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"log"
@@ -23,8 +24,9 @@ type Stats struct {
 	Errors int
 }
 
-// processBookmark processes a single bookmark and returns true if it was successfully processed
-func processBookmark(ctx context.Context, bookmark Bookmark, raindropClient *RaindropClient, httpClient *http.Client, dryRun, verbose bool, stats *Stats) bool {
+// processBookmark processes a single bookmark and returns an error if processing
+// should stop (e.g. rate limiting). It returns nil on success or non-fatal errors.
+func processBookmark(ctx context.Context, bookmark Bookmark, raindropClient *RaindropClient, httpClient *http.Client, dryRun, verbose bool, stats *Stats) error {
 	ctx, cancel := context.WithTimeout(ctx, 1*time.Minute)
 	defer cancel()
 
@@ -33,7 +35,7 @@ func processBookmark(ctx context.Context, bookmark Bookmark, raindropClient *Rai
 		if verbose {
 			log.Printf("Skipping already processed bookmark: %s", bookmark.Title)
 		}
-		return true
+		return nil
 	}
 
 	if verbose {
@@ -45,9 +47,12 @@ func processBookmark(ctx context.Context, bookmark Bookmark, raindropClient *Rai
 	// Fetch page and extract title
 	title, err := FetchTitle(ctx, httpClient, bookmark.Link, ProductUserAgent)
 	if err != nil {
+		if errors.Is(err, ErrRateLimited) {
+			return fmt.Errorf("rate limited fetching %s: %w", bookmark.Link, ErrRateLimited)
+		}
 		log.Printf("Error fetching title for %s: %v", bookmark.Link, err)
 		stats.Errors++
-		return false
+		return nil
 	}
 
 	newTitle := "Chris's Wiki :: " + title
@@ -70,12 +75,12 @@ func processBookmark(ctx context.Context, bookmark Bookmark, raindropClient *Rai
 		if err != nil {
 			log.Printf("Error updating bookmark %s: %v", bookmark.Link, err)
 			stats.Errors++
-			return false
+			return nil
 		}
 	}
 
 	stats.Fixed++
-	return true
+	return nil
 }
 
 func main() {
@@ -121,7 +126,9 @@ func main() {
 		}
 
 		for _, bookmark := range bookmarks {
-			processBookmark(ctx, bookmark, raindropClient, httpClient, *dryRun, *verbose, stats)
+			if err := processBookmark(ctx, bookmark, raindropClient, httpClient, *dryRun, *verbose, stats); err != nil {
+				log.Fatalf("Fatal: %v", err)
+			}
 		}
 
 		totalProcessed += len(bookmarks)

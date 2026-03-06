@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -9,6 +10,9 @@ import (
 
 	"github.com/PuerkitoBio/goquery"
 )
+
+// ErrRateLimited is returned when the CKS blog server responds with HTTP 429.
+var ErrRateLimited = errors.New("rate limited by server")
 
 // ExtractTitle extracts the post title from a CKS blog HTML page.
 func ExtractTitle(r io.Reader) (string, error) {
@@ -38,6 +42,9 @@ func FetchTitle(ctx context.Context, client *http.Client, pageURL string, userAg
 	}
 	defer resp.Body.Close()
 
+	if resp.StatusCode == http.StatusTooManyRequests {
+		return "", fmt.Errorf("fetching %s: %w", pageURL, ErrRateLimited)
+	}
 	if resp.StatusCode != http.StatusOK {
 		return "", fmt.Errorf("HTTP %s fetching %s", resp.Status, pageURL)
 	}
