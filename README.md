@@ -22,7 +22,6 @@ RAINDROP_TOKEN=your-token-here go run . -dry-run=false
 
 - `RAINDROP_TOKEN` (required): Your Raindrop.io API token.
 
-## Author & LICENSE
+## Author
 
-- Chris Dzombak
-- This is a private repo; internal use only.
+- Chris Dzombak (GitHub @cdzombak)
